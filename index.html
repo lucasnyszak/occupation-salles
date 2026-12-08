@@ -22,6 +22,14 @@ main{max-width:1000px;margin:0 auto;padding:14px}
 .tag{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
 .tag.w{color:var(--warn);border-color:var(--warn)}.tag.b{color:var(--bad);border-color:var(--bad)}.tag.o{color:var(--ok);border-color:var(--ok)}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}th{background:var(--bg)}
+.cal{display:grid;grid-template-columns:44px repeat(7,minmax(110px,1fr));min-width:860px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.calw{overflow-x:auto}
+.ch{padding:6px 4px;text-align:center;font-weight:600;font-size:13px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.ch{overflow:hidden;text-overflow:ellipsis;font-size:12px}.ch.td{background:var(--acc);color:#fff}
+.hc{position:relative}.hc span{position:absolute;right:4px;font:11px ui-monospace,monospace;color:var(--mut);transform:translateY(-50%)}
+.dc{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 48px}
+.ev{position:absolute;border-radius:6px;padding:2px 5px;font-size:11.5px;line-height:1.25;overflow:hidden;color:#1d2433;border:1px solid rgba(0,0,0,.18);cursor:default}
+.ev[data-ed]{cursor:pointer}.ev b{display:block}.ev.ov{outline:2px solid var(--bad)}.ev.nt{opacity:.6;border-style:dashed}
 .mut{color:var(--mut)}.bad{color:var(--bad);font-weight:600}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:460px;width:94%}
 dialog label{display:block;margin:8px 0 2px;font-size:13px;color:var(--mut)}dialog input,dialog select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
@@ -86,18 +94,20 @@ function sortie(c,iv){ // minutes d'occupation hors plages de chauffe
 function render(){
   const v=S.view,wk=S.week;
   let h=`<header><h1>Occupation des salles</h1>
-   ${["semaine","engie","regulier"].map(k=>`<button class="${v===k?"act":""}" data-v="${k}">${{semaine:"Semaine",engie:"Vue ENGIE",regulier:"Occupations annuelles"}[k]}</button>`).join("")}
+   ${["semaine","calendrier","engie","regulier"].map(k=>`<button class="${v===k?"act":""}" data-v="${k}">${{semaine:"Liste",calendrier:"Calendrier",engie:"Vue ENGIE",regulier:"Occupations annuelles"}[k]}</button>`).join("")}
    <span class="mut">${esc(S.email)} · ${S.role}</span><button id="out">Quitter</button></header><main>`;
   h+=`<div class="bar"><button id="pv">◀</button><b>Semaine du ${fr(wk)} au ${fr(addD(wk,6))}</b><button id="nx">▶</button><button id="td">Aujourd’hui</button>
    <select id="fs"><option value="">Toutes les salles</option>${S.salles.map(s=>`<option value="${s.id}" ${String(s.id)===S.salle?"selected":""}>${esc(s.nom)}</option>`).join("")}</select>
    ${canEdit()?`<button class="p" id="add">+ Ajouter</button>`:""}<button id="pr">Imprimer / PDF</button></div>`;
-  h+= v==="semaine"?vSemaine():v==="engie"?vEngie():vRegulier();
+  h+= v==="semaine"?vSemaine():v==="calendrier"?vCalendrier():v==="engie"?vEngie():vRegulier();
   $("#app").innerHTML=h+"</main>";
   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render()});
   $("#out").onclick=async()=>{await sb.auth.signOut();boot()};
   $("#pv").onclick=()=>{S.week=addD(wk,-7);render()};$("#nx").onclick=()=>{S.week=addD(wk,7);render()};$("#td").onclick=()=>{S.week=monday(new Date());render()};
   $("#fs").onchange=e=>{S.salle=e.target.value;render()};$("#pr").onclick=()=>window.print();
   if($("#add"))$("#add").onclick=()=>form();
+  document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{S.cm=b.dataset.cm;render()});
+  if($("#dj"))$("#dj").onchange=e=>{S.dj=+e.target.value;render()};
   document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>form(S.occ.find(o=>o.id===b.dataset.ed)));
 }
 function rowHtml(o,bad){const s=S.sn[o.salle_id];
@@ -106,6 +116,35 @@ function rowHtml(o,bad){const s=S.sn[o.salle_id];
    ${canEdit()?`<button data-ed="${o.id}">Modifier</button>`:""}</div>`}
 function vSemaine(){let h="";for(let i=0;i<7;i++){const d=addD(S.week,i),l=occOn(d),ov=overlaps(l);
   h+=`<div class="card"><h3>${JOURS[i]} ${fr(d)}</h3>${l.length?l.map(o=>rowHtml(o,ov.has(o.id))).join(""):`<span class="mut">Aucune occupation</span>`}</div>`}return h}
+function calGrid(cols,PX,lo,hi,minw,mode){
+  const H=(hi-lo)*PX,today=iso(new Date());
+  let h=`<div class="calw"><div class="cal" style="grid-template-columns:44px repeat(${cols.length},minmax(${minw}px,1fr));min-width:${44+cols.length*minw}px"><div class="ch" style="border-left:0"></div>`;
+  cols.forEach(c=>h+=`<div class="ch ${c.today?"td":""}">${esc(c.label)}</div>`);
+  h+=`<div class="hc" style="height:${H}px">${Array.from({length:hi-lo},(_,k)=>`<span style="top:${k*PX}px">${lo+k}h</span>`).join("")}</div>`;
+  cols.forEach(c=>{
+    const ov=overlaps(c.occs),evs=c.occs.map(o=>({o,a:tm(o.debut),b:tm(o.fin)})).sort((x,y)=>x.a-y.a||y.b-x.b);
+    let cl=[],cur=null;for(const e of evs){if(cur&&e.a<cur.end){cur.items.push(e);cur.end=Math.max(cur.end,e.b)}else{cur={items:[e],end:e.b};cl.push(cur)}}
+    let blocks="";for(const k of cl){const lanes=[];for(const e of k.items){let j=lanes.findIndex(end=>end<=e.a);if(j<0){j=lanes.length;lanes.push(0)}lanes[j]=e.b;e.k=j}
+      for(const e of k.items){const o=e.o,hue=(o.salle_id*47)%360,w=100/lanes.length;
+        blocks+=`<div class="ev ${ov.has(o.id)?"ov":""} ${o.transmettre?"":"nt"}" ${canEdit()?`data-ed="${o.id}"`:""} title="${esc(S.sn[o.salle_id].nom+" — "+o.qui+" "+o.debut.slice(0,5)+"–"+o.fin.slice(0,5))}" style="top:${(e.a/60-lo)*PX}px;height:${Math.max((e.b-e.a)/60*PX-2,16)}px;left:calc(${e.k*w}% + 1px);width:calc(${w}% - 3px);background:hsl(${hue} 60% 85%)"><b>${esc(o.qui)}</b>${hm(e.a)}–${hm(e.b)}</div>`}}
+    h+=`<div class="dc" style="height:${H}px">${blocks}</div>`});
+  return h+"</div></div>"}
+function vCalendrier(){
+  const m=S.cm||"salle",PX=48;
+  let h=`<div class="bar"><button class="${m==="salle"?"act":""}" data-cm="salle">Une salle, toute la semaine</button><button class="${m==="jour"?"act":""}" data-cm="jour">Un jour, toutes les salles</button>`;
+  if(m==="jour"){const di=S.dj??Math.min(6,Math.max(0,Math.round((new Date().setHours(12,0,0,0)-S.week)/864e5))); S.dj=di;
+    h+=`<select id="dj">${JOURS.map((j,i)=>`<option value="${i}" ${i===di?"selected":""}>${j} ${addD(S.week,i).getDate()}</option>`).join("")}</select>`}
+  h+=`</div>`;
+  if(m==="salle"){
+    if(!S.salle) return h+`<div class="card">Choisissez une salle dans la liste « Toutes les salles » ci-dessus pour voir son calendrier de la semaine.</div>`;
+    const days=[0,1,2,3,4,5,6].map(i=>addD(S.week,i)),cols=days.map((d,i)=>({label:JOURS[i][0].toUpperCase()+JOURS[i].slice(1,3)+" "+d.getDate(),today:iso(d)===iso(new Date()),occs:occOn(d)}));
+    let lo=8,hi=20;for(const c of cols)for(const o of c.occs){lo=Math.min(lo,Math.floor(tm(o.debut)/60));hi=Math.max(hi,Math.ceil(tm(o.fin)/60))}
+    return h+`<p class="mut">${esc(S.sn[S.salle].nom)}${S.sn[S.salle].ligne_id?" — ligne ENGIE : "+esc(S.ln[S.sn[S.salle].ligne_id].nom):" — sans ligne ENGIE"}. Contour rouge : chevauchement. Bloc pâle : non transmis à ENGIE.${canEdit()?" Cliquez sur un bloc pour le modifier.":""}</p>`+calGrid(cols,PX,lo,Math.min(24,hi),110,"semaine")}
+  const d=addD(S.week,S.dj),all=occOn(d),by={};all.forEach(o=>(by[o.salle_id]=by[o.salle_id]||[]).push(o));
+  const cols=Object.keys(by).map(id=>({label:S.sn[id].nom,occs:by[id]})).sort((a,b)=>a.label.localeCompare(b.label));
+  if(!cols.length) return h+`<div class="card mut">Aucune occupation ce jour.</div>`;
+  let lo=8,hi=20;for(const o of all){lo=Math.min(lo,Math.floor(tm(o.debut)/60));hi=Math.max(hi,Math.ceil(tm(o.fin)/60))}
+  return h+`<p class="mut">${JOURS[S.dj]} ${fr(d)} : une colonne par salle occupée. Contour rouge : chevauchement. Bloc pâle : non transmis à ENGIE.${canEdit()?" Cliquez sur un bloc pour le modifier.":""}</p>`+calGrid(cols,PX,lo,Math.min(24,hi),96,"jour")}
 function vEngie(){
   let h=`<p class="mut">Créneaux transmis à ENGIE (« Transmettre = Oui »), regroupés par ligne de chauffe. Rouge : occupation hors des plages de chauffe programmées.</p><table><tr><th>Ligne ENGIE</th>${[0,1,2,3,4,5,6].map(i=>`<th>${JOURS[i]} ${addD(S.week,i).getDate()}</th>`).join("")}</tr>`;
   const perDay=[0,1,2,3,4,5,6].map(i=>occOn(addD(S.week,i)).filter(o=>o.transmettre));
