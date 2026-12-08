@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le territoire en chiffres — Espace agents</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--acc);font-weight:600;text-decoration:none}header h1{font-size:18px;margin:0 auto 0 0}
+main{max-width:980px;margin:0 auto;padding:20px}
+h2{font-size:17px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.kpi b{display:block;font-size:26px;color:var(--acc)}.kpi span{color:var(--mut);font-size:14px}
+.mut{color:var(--mut);font-size:14px}
+input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(320px,100%)}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;font-size:14px}
+.links a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.links a:hover{border-color:var(--acc);background:var(--acc2)}.links b{color:var(--acc)}.links span{font-size:14px;color:var(--mut)}
+.err{color:#b42318}
+</style></head><body>
+<header><a href="./">← Accueil</a><h1>Le territoire en chiffres</h1></header>
+<main>
+  <p class="mut">Données publiques officielles, interrogées en direct. Pour des chiffres détaillés (emploi, logement, revenus, entreprises…), les liens plus bas ouvrent les sources de référence directement sur Loos-en-Gohelle.</p>
+
+  <h2>Loos-en-Gohelle</h2>
+  <div class="grid" id="kpi"><div class="card kpi"><span>Chargement…</span></div></div>
+  <p class="mut" id="src"></p>
+
+  <h2>Comparer avec une autre commune</h2>
+  <div class="card">
+    <form id="f" style="display:flex;gap:8px;flex-wrap:wrap"><input id="n" placeholder="Nom d’une commune (ex. Lens, Liévin, Arras)" autocomplete="off"><button>Comparer</button></form>
+    <div id="cmp" style="margin-top:12px"></div>
+  </div>
+
+  <h2>Aller plus loin : sources officielles sur Loos-en-Gohelle</h2>
+  <div class="grid links" id="links"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"—":new Intl.NumberFormat("fr-FR").format(Math.round(n*10)/10);
+const F="nom,code,population,surface,codesPostaux,epci,departement,region";
+const api=q=>"https://geo.api.gouv.fr/communes?"+q+"&fields="+F+"&format=json";
+// surface renvoyée en hectares
+const dens=c=>c.population&&c.surface?c.population/(c.surface/100):null;
+let base=null;
+function kpis(c){
+  const d=dens(c),km=c.surface?c.surface/100:null;
+  const t=[["Population",fmt(c.population)+" hab.","dernière population légale publiée"],["Superficie",fmt(km)+" km²",""],["Densité",fmt(d)+" hab./km²",""],
+    ["Code INSEE",c.code,"code postal "+(c.codesPostaux||[]).join(", ")],["Intercommunalité",c.epci?c.epci.nom:"—",""],["Département",c.departement?c.departement.nom+" ("+c.departement.code+")":"—",c.region?c.region.nom:""]];
+  $("#kpi").innerHTML=t.map(x=>`<div class="card kpi"><span>${esc(x[0])}</span><b style="${x[1].length>16?"font-size:18px":""}">${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join("");
+  $("#src").textContent="Source : API Géo (geo.api.gouv.fr), données Insee. Interrogation du "+new Date().toLocaleDateString("fr-FR")+".";
+}
+function liens(code,nom){
+  const L=[
+    ["Insee — dossier complet","Population, logement, emploi, revenus, entreprises, évolution sur plusieurs années","https://www.insee.fr/fr/statistiques/2011101?geo=COM-"+code],
+    ["Insee — statistiques locales","Cartes et comparaisons à l’échelle de la commune","https://statistiques-locales.insee.fr/"],
+    ["Valeurs foncières (DVF)","Ventes immobilières réelles autour de la commune","https://app.dvf.etalab.gouv.fr/"],
+    ["Géorisques","Risques naturels et technologiques (adresse ou code INSEE "+code+")","https://www.georisques.gouv.fr/"],
+    ["Annuaire des entreprises","Entreprises installées sur la commune (Sirene)","https://annuaire-entreprises.data.gouv.fr/"],
+    ["data.gouv.fr","Tous les jeux de données ouverts mentionnant "+nom,"https://www.data.gouv.fr/fr/search/?q="+encodeURIComponent(nom)],
+    ["Banatic","Intercommunalités et compétences exercées","https://www.banatic.interieur.gouv.fr/"]];
+  $("#links").innerHTML=L.map(x=>`<a href="${esc(x[2])}" target="_blank" rel="noopener"><b>${esc(x[0])} ↗</b><span>${esc(x[1])}</span></a>`).join("");
+}
+async function get(q){const r=await fetch(api(q));if(!r.ok)throw new Error(r.status);return r.json()}
+async function init(){
+  try{
+    const r=await get("nom=Loos-en-Gohelle&codeDepartement=62&boost=population&limit=1");
+    base=r[0];if(!base)throw new Error("introuvable");
+    kpis(base);liens(base.code,base.nom);
+  }catch(e){
+    $("#kpi").innerHTML='<div class="card err">Les données en ligne ne sont pas joignables pour le moment. Les liens ci-dessous restent disponibles.</div>';
+    liens("62498","Loos-en-Gohelle");
+  }
+}
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();const n=$("#n").value.trim();if(!n||!base)return;
+  $("#cmp").textContent="Recherche…";
+  try{
+    const r=await get("nom="+encodeURIComponent(n)+"&boost=population&limit=5");
+    if(!r.length){$("#cmp").textContent="Aucune commune trouvée.";return}
+    const rows=[base,...r.filter(c=>c.code!==base.code)];
+    $("#cmp").innerHTML='<table><tr><th>Commune</th><th>Population</th><th>Superficie (km²)</th><th>Densité (hab./km²)</th><th>Intercommunalité</th></tr>'+
+      rows.map((c,i)=>`<tr${i===0?' style="font-weight:700"':""}><td>${esc(c.nom)} <span class="mut">(${esc(c.departement?c.departement.code:"")})</span></td><td>${fmt(c.population)}</td><td>${fmt(c.surface?c.surface/100:null)}</td><td>${fmt(dens(c))}</td><td>${esc(c.epci?c.epci.nom:"—")}</td></tr>`).join("")+"</table>";
+  }catch(_){$("#cmp").innerHTML='<span class="err">Recherche impossible pour le moment.</span>'}
+});
+init();
+</script>
+</body></html>
