@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Je cherche… — Espace agents</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--acc);font-weight:600;text-decoration:none}header h1{font-size:18px;margin:0 auto 0 0}
+main{max-width:800px;margin:0 auto;padding:20px}
+input{width:100%;padding:12px 16px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:var(--ink)}
+a{color:var(--acc)}.none{display:none;color:var(--mut)}
+</style></head><body>
+<header><a href="./">← Accueil</a><h1>Je cherche… (FAQ)</h1></header>
+<main>
+<input id="q" type="search" placeholder="Rechercher une question…" aria-label="Rechercher">
+<h2>Occupation des salles</h2>
+<details><summary>Comment me connecter ?</summary><p>Ouvrez l’outil <a href="salles.html">Occupation des salles</a> et saisissez votre adresse mail professionnelle et le mot de passe qui vous a été transmis.</p></details>
+<details><summary>J’ai perdu mon mot de passe</summary><p>Contactez la Direction générale des services : un nouveau mot de passe provisoire vous sera attribué.</p></details>
+<details><summary>Comment ajouter une occupation de salle ?</summary><p>Dans l’outil, cliquez sur « + Ajouter ». Choisissez la salle, le type (ponctuelle pour une date précise, annuelle pour chaque semaine), les horaires et « qui / quoi ». Enregistrez : l’outil vous prévient si la salle est déjà prise sur ce créneau.</p></details>
+<details><summary>Quelle différence entre une occupation ponctuelle et annuelle ?</summary><p>Une occupation ponctuelle concerne une seule date. Une occupation annuelle se répète chaque semaine, le même jour, éventuellement sur une période donnée (par exemple de septembre à mi-mars).</p></details>
+<details><summary>Que signifie « Transmettre à ENGIE » ?</summary><p>Quand cette case est cochée, le créneau est communiqué à ENGIE pour régler le chauffage de la salle. Vous saisissez seulement l’occupation : le préchauffage et les réglages techniques sont gérés par ENGIE.</p></details>
+<details><summary>Comment modifier ou supprimer une occupation ?</summary><p>Cliquez sur le bouton « Modifier » d’une occupation dans la liste, ou sur son bloc dans le calendrier. Vous pouvez alors la corriger ou la supprimer.</p></details>
+<details><summary>Que veulent dire « à vérifier » et « chevauchement » ?</summary><p>« À vérifier » signale un créneau dont l’information est à confirmer. « Chevauchement » signale deux occupations qui se superposent dans la même salle.</p></details>
+<details><summary>Puis-je imprimer un planning ?</summary><p>Oui : le bouton « Imprimer / PDF » imprime la vue affichée (liste, calendrier ou vue ENGIE).</p></details>
+<p class="none" id="none">Aucune question ne correspond. Contactez la Direction générale des services.</p>
+</main>
+<script>
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+document.getElementById("q").addEventListener("input",e=>{const q=norm(e.target.value.trim());let n=0;
+  document.querySelectorAll("details").forEach(d=>{const ok=!q||norm(d.textContent).includes(q);d.style.display=ok?"":"none";if(ok)n++});
+  document.querySelectorAll("h2").forEach(h=>h.style.display=q?"none":"");
+  document.getElementById("none").style.display=(q&&!n)?"block":"none"});
+</script></body></html>

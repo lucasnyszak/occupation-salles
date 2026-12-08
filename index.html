@@ -2,28 +2,35 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace agents — Ville de Loos-en-Gohelle</title>
 <style>
-:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee}
-@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28}}
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee;--warn:#8a4b00;--warnbg:#fff3df;--warnline:#e9b45f}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28;--warn:#ffd596;--warnbg:#3a2b12;--warnline:#8a6a2a}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--card);border-bottom:1px solid var(--line)}
-.top{max-width:1000px;margin:0 auto;padding:22px 20px;display:flex;align-items:center;gap:18px}
+.top{max-width:1000px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;gap:18px}
 .logo{height:80px;width:auto;max-width:240px;object-fit:contain}
 .mono{display:none;height:64px;width:64px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:22px;align-items:center;justify-content:center}
-h1{margin:0;font-size:26px;line-height:1.2}
-.sub{margin:2px 0 0;color:var(--mut);font-size:15px}
-main{max-width:1000px;margin:0 auto;padding:28px 20px 40px}
+h1{margin:0;font-size:26px;line-height:1.2}.sub{margin:2px 0 0;color:var(--mut);font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:22px 20px 40px}
+#alerte{display:none;background:var(--warnbg);border:1px solid var(--warnline);color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-weight:600}
+#alerte small{display:block;font-weight:400;opacity:.85}
+.search{width:100%;padding:12px 16px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:22px}
+.search:focus{outline:2px solid var(--acc);outline-offset:1px}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:34px}
-.brick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:132px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
-.brick .ic{font-size:26px;line-height:1}.brick img.bl{height:34px;width:auto;align-self:flex-start;background:#fff;border-radius:8px;padding:3px 8px}
-.brick b{font-size:17px}
-.brick span.d{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:30px}
+.brick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:128px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.brick .ic{font-size:26px;line-height:1}.brick b{font-size:17px}.brick .d{color:var(--mut);font-size:14px}
 a.brick{border-color:var(--acc);background:var(--acc2);transition:transform .12s,box-shadow .12s}
 a.brick:hover,a.brick:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);outline:none}
 a.brick .go{margin-top:auto;color:var(--acc);font-weight:600;font-size:14px}
-.brick.soon{border-style:dashed;background:transparent;opacity:.85}
+.brick.soon{border-style:dashed;background:transparent;opacity:.85;min-height:100px}
 .tag{align-self:flex-start;margin-top:auto;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mut)}
-footer{max-width:1000px;margin:0 auto;padding:0 20px 36px;color:var(--mut);font-size:13px}
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.quick a{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 10px;text-decoration:none;color:inherit;font-weight:600}
+.quick a:hover,.quick a:focus-visible{border-color:var(--acc);outline:none}
+.quick img{height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 6px}
+.quick .arr{color:var(--acc)}
+details{margin-bottom:10px}summary{cursor:pointer;color:var(--mut);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.none{display:none;color:var(--mut)}
 </style></head><body>
 <header><div class="top">
   <img class="logo" src="logo.png" alt="Ville de Loos-en-Gohelle" onerror="this.style.display='none';document.querySelector('.mono').style.display='flex'">
@@ -31,25 +38,63 @@ footer{max-width:1000px;margin:0 auto;padding:0 20px 36px;color:var(--mut);font-
   <div><h1>Espace agents</h1><p class="sub">Ville de Loos-en-Gohelle · les outils des services</p></div>
 </div></header>
 <main>
-  <h2>Disponible</h2>
-  <div class="grid">
-    <a class="brick" href="salles.html"><span class="ic">📅</span><b>Occupation des salles</b><span class="d">Planning des salles, calendrier et vue pour le chauffage (ENGIE).</span><span class="go">Ouvrir l’outil →</span></a>
+  <div id="alerte"></div>
+  <input class="search" id="q" type="search" placeholder="Rechercher un outil ou une information…" aria-label="Rechercher">
 
-    <a class="brick" href="actus.html"><span class="ic">📰</span><b>Actualités</b><span class="d">Informations internes de la mairie et fil de la page Facebook de la ville.</span><span class="go">Voir les actualités →</span></a>
-    <a class="brick" href="echo.html"><span class="ic">🗞️</span><b>L’Écho loossois</b><span class="d">Le journal de la ville, à lire directement ici.</span><span class="go">Lire le journal →</span></a>
-    <a class="brick" href="https://tel.adista.fr/login" target="_blank" rel="noopener"><img class="bl" src="logo-adista.png" alt="ADISTA"><b>Téléphonie ADISTA</b><span class="d">Accès à l’interface de gestion de la téléphonie.</span><span class="go">Ouvrir l’interface ↗</span></a>
-    <a class="brick" href="https://mail.mutu-lenslievin.fr/webapp/mail/" target="_blank" rel="noopener"><img class="bl" src="logo-bluemind.png" alt="BlueMind"><b>Messagerie collaborative</b><span class="d">Accès à la messagerie, aux agendas et aux contacts.</span><span class="go">Ouvrir la messagerie ↗</span></a>
-  </div>
-  <h2>Idées à l’étude</h2>
-  <div class="grid">
-    <div class="brick soon"><span class="ic">📝</span><b>Demandes de salles par les associations</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">🛠️</span><b>Suivi des interventions techniques</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">🪑</span><b>Prêt de matériel</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">🚐</span><b>Véhicules municipaux</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">📒</span><b>Annuaire interne</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">💡</span><b>Boîte à idées</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">🎁</span><b>Dons et trocs</b><span class="tag">Idée · bientôt ?</span></div>
-    <div class="brick soon"><span class="ic">📣</span><b>Actus RH</b><span class="tag">Idée · bientôt ?</span></div>
-  </div>
+  <section data-sec>
+    <h2>Mes outils</h2>
+    <div class="grid">
+      <a class="brick" href="salles.html"><span class="ic">📅</span><b>Occupation des salles</b><span class="d">Planning des salles, calendrier et vue pour le chauffage (ENGIE).</span><span class="go">Ouvrir l’outil →</span></a>
+    </div>
+  </section>
+
+  <section data-sec>
+    <h2>Accès rapides</h2>
+    <div class="quick">
+      <a href="https://mail.mutu-lenslievin.fr/webapp/mail/" target="_blank" rel="noopener"><img src="logo-bluemind.png" alt=""><span>Messagerie collaborative</span><span class="arr">↗</span></a>
+      <a href="https://tel.adista.fr/login" target="_blank" rel="noopener"><img src="logo-adista.png" alt=""><span>Téléphonie ADISTA</span><span class="arr">↗</span></a>
+    </div>
+  </section>
+
+  <section data-sec>
+    <h2>Les infos</h2>
+    <div class="grid">
+      <a class="brick" href="actus.html"><span class="ic">📰</span><b>Actualités</b><span class="d">Informations internes de la mairie et fil de la page Facebook de la ville.</span><span class="go">Voir les actualités →</span></a>
+      <a class="brick" href="echo.html"><span class="ic">🗞️</span><b>L’Écho loossois</b><span class="d">Le journal de la ville, à lire directement ici.</span><span class="go">Lire le journal →</span></a>
+      <a class="brick" href="faq.html"><span class="ic">❓</span><b>Je cherche… (FAQ)</b><span class="d">Réponses aux questions fréquentes sur les outils.</span><span class="go">Trouver une réponse →</span></a>
+    </div>
+  </section>
+
+  <section data-sec>
+    <details id="bientot">
+      <summary>Bientôt : idées à l’étude</summary>
+      <div class="grid">
+        <div class="brick soon"><span class="ic">📝</span><b>Demandes de salles par les associations</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">🛠️</span><b>Suivi des interventions techniques</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">🪑</span><b>Prêt de matériel</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">🚐</span><b>Véhicules municipaux</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">📒</span><b>Annuaire interne</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">💡</span><b>Boîte à idées</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">🎁</span><b>Dons et trocs</b><span class="tag">Idée</span></div>
+        <div class="brick soon"><span class="ic">📣</span><b>Actus RH</b><span class="tag">Idée</span></div>
+      </div>
+    </details>
+  </section>
+  <p class="none" id="none">Aucun résultat. Essayez un autre mot.</p>
 </main>
+<script>
+// Message important affiché en haut de l'accueil. Laisser vide pour ne rien afficher.
+const ALERTE_TITRE = "";
+const ALERTE_DETAIL = "";
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+if(ALERTE_TITRE){const a=document.getElementById("alerte");a.style.display="block";a.textContent="";const t=document.createTextNode("⚠️ "+ALERTE_TITRE);a.appendChild(t);if(ALERTE_DETAIL){const s=document.createElement("small");s.textContent=ALERTE_DETAIL;a.appendChild(s)}}
+const items=[...document.querySelectorAll(".brick,.quick a")];
+document.getElementById("q").addEventListener("input",e=>{
+  const q=norm(e.target.value.trim());let n=0;
+  items.forEach(el=>{const ok=!q||norm(el.textContent).includes(q);el.style.display=ok?"":"none";if(ok)n++});
+  document.querySelectorAll("[data-sec]").forEach(s=>{s.style.display=[...s.querySelectorAll(".brick,.quick a")].some(x=>x.style.display!=="none")?"":"none"});
+  if(q)document.getElementById("bientot").open=true;
+  document.getElementById("none").style.display=(q&&!n)?"block":"none";
+});
+</script>
 </body></html>
