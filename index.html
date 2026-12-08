@@ -28,7 +28,7 @@ a.brick .go{margin-top:auto;color:var(--acc);font-weight:600;font-size:14px}
 .quick a{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 10px;text-decoration:none;color:inherit;font-weight:600}
 .quick a:hover,.quick a:focus-visible{border-color:var(--acc);outline:none}
 .quick img{height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 6px}
-.quick .arr{color:var(--acc)}
+.quick .arr{color:var(--acc)}.soonchip{display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:999px;padding:8px 16px;color:var(--mut);font-weight:600;opacity:.9}
 details{margin-bottom:10px}summary{cursor:pointer;color:var(--mut);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
 .none{display:none;color:var(--mut)}
 </style></head><body>
@@ -53,6 +53,7 @@ details{margin-bottom:10px}summary{cursor:pointer;color:var(--mut);font-size:13p
     <div class="quick">
       <a href="https://mail.mutu-lenslievin.fr/webapp/mail/" target="_blank" rel="noopener"><img src="logo-bluemind.png" alt=""><span>Messagerie collaborative</span><span class="arr">↗</span></a>
       <a href="https://tel.adista.fr/login" target="_blank" rel="noopener"><img src="logo-adista.png" alt=""><span>Téléphonie ADISTA</span><span class="arr">↗</span></a>
+      <span class="soonchip">🔐 À venir : coffre-fort numérique</span>
     </div>
   </section>
 
@@ -88,11 +89,11 @@ const ALERTE_TITRE = "";
 const ALERTE_DETAIL = "";
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 if(ALERTE_TITRE){const a=document.getElementById("alerte");a.style.display="block";a.textContent="";const t=document.createTextNode("⚠️ "+ALERTE_TITRE);a.appendChild(t);if(ALERTE_DETAIL){const s=document.createElement("small");s.textContent=ALERTE_DETAIL;a.appendChild(s)}}
-const items=[...document.querySelectorAll(".brick,.quick a")];
+const items=[...document.querySelectorAll(".brick,.quick a,.soonchip")];
 document.getElementById("q").addEventListener("input",e=>{
   const q=norm(e.target.value.trim());let n=0;
   items.forEach(el=>{const ok=!q||norm(el.textContent).includes(q);el.style.display=ok?"":"none";if(ok)n++});
-  document.querySelectorAll("[data-sec]").forEach(s=>{s.style.display=[...s.querySelectorAll(".brick,.quick a")].some(x=>x.style.display!=="none")?"":"none"});
+  document.querySelectorAll("[data-sec]").forEach(s=>{s.style.display=[...s.querySelectorAll(".brick,.quick a,.soonchip")].some(x=>x.style.display!=="none")?"":"none"});
   if(q)document.getElementById("bientot").open=true;
   document.getElementById("none").style.display=(q&&!n)?"block":"none";
 });
