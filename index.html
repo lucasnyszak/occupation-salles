@@ -1,193 +1,49 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Occupation des salles — Loos-en-Gohelle</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Espace agents — Ville de Loos-en-Gohelle</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e3e0d8;--acc:#1f5f8b;--ok:#2e7d4f;--warn:#b45309;--bad:#b42318}
-@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e8eaee;--mut:#9aa3b2;--line:#2d333d;--acc:#6fb1e0;--ok:#5cc08a;--warn:#f0a24b;--bad:#f07a70}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header h1{font-size:16px;margin:0 auto 0 0}
-button,select,input{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
-button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.act{border-color:var(--acc);color:var(--acc);font-weight:600}
-button.d{color:var(--bad)}
-main{max-width:1000px;margin:0 auto;padding:14px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
-.card h3{margin:0 0 6px;font-size:14px;text-transform:capitalize}
-.row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
-.row:first-of-type{border-top:0}
-.h{font:600 14px ui-monospace,monospace;min-width:108px}.s{font-weight:600;min-width:150px}.q{color:var(--mut);flex:1}
-.tag{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
-.tag.w{color:var(--warn);border-color:var(--warn)}.tag.b{color:var(--bad);border-color:var(--bad)}.tag.o{color:var(--ok);border-color:var(--ok)}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}th{background:var(--bg)}
-.cal{display:grid;grid-template-columns:44px repeat(7,minmax(110px,1fr));min-width:860px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.calw{overflow-x:auto}
-.ch{padding:6px 4px;text-align:center;font-weight:600;font-size:13px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
-.ch{overflow:hidden;text-overflow:ellipsis;font-size:12px}.ch.td{background:var(--acc);color:#fff}
-.hc{position:relative}.hc span{position:absolute;right:4px;font:11px ui-monospace,monospace;color:var(--mut);transform:translateY(-50%)}
-.dc{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 48px}
-.ev{position:absolute;border-radius:6px;padding:2px 5px;font-size:11.5px;line-height:1.25;overflow:hidden;color:#1d2433;border:1px solid rgba(0,0,0,.18);cursor:default}
-.ev[data-ed]{cursor:pointer}.ev b{display:block}.ev.ov{outline:2px solid var(--bad)}.ev.nt{opacity:.6;border-style:dashed}
-.mut{color:var(--mut)}.bad{color:var(--bad);font-weight:600}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:460px;width:94%}
-dialog label{display:block;margin:8px 0 2px;font-size:13px;color:var(--mut)}dialog input,dialog select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-#login{max-width:340px;margin:12vh auto;padding:20px}
-.err{color:var(--bad);margin-top:8px}
-@media print{header,.bar,button{display:none!important}body{background:#fff;color:#000}}
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top{max-width:1000px;margin:0 auto;padding:22px 20px;display:flex;align-items:center;gap:18px}
+.logo{height:80px;width:auto;max-width:240px;object-fit:contain}
+.mono{display:none;height:64px;width:64px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:22px;align-items:center;justify-content:center}
+h1{margin:0;font-size:26px;line-height:1.2}
+.sub{margin:2px 0 0;color:var(--mut);font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 40px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:34px}
+.brick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:132px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.brick .ic{font-size:26px;line-height:1}
+.brick b{font-size:17px}
+.brick span.d{color:var(--mut);font-size:14px}
+a.brick{border-color:var(--acc);background:var(--acc2);transition:transform .12s,box-shadow .12s}
+a.brick:hover,a.brick:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);outline:none}
+a.brick .go{margin-top:auto;color:var(--acc);font-weight:600;font-size:14px}
+.brick.soon{border-style:dashed;background:transparent;opacity:.85}
+.tag{align-self:flex-start;margin-top:auto;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mut)}
+footer{max-width:1000px;margin:0 auto;padding:0 20px 36px;color:var(--mut);font-size:13px}
 </style></head><body>
-<div id="app"></div>
-<dialog id="dlg"></dialog>
-<script>
-// ====== À REMPLIR (1 seule fois) : valeurs trouvées dans Supabase > Project Settings > API ======
-const SUPABASE_URL = "https://brwyyesdwmzythvrnzyu.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_KbYnN5cibEmEbkfQiH51eg_PKrg2MiI";
-// =================================================================================================
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const JOURS=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tm=t=>{const[a,b]=t.split(":");return +a*60+ +b}, hm=m=>String(Math.floor(m/60)).padStart(2,"0")+"h"+String(m%60).padStart(2,"0");
-const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const monday=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const fr=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
-let S={role:null,lignes:[],salles:[],occ:[],view:"semaine",week:monday(new Date()),salle:""};
-const canEdit=()=>S.role==="admin"||S.role==="saisie";
+<header><div class="top">
+  <img class="logo" src="logo.png" alt="Ville de Loos-en-Gohelle" onerror="this.style.display='none';document.querySelector('.mono').style.display='flex'">
+  <div class="mono" aria-hidden="true">LG</div>
+  <div><h1>Espace agents</h1><p class="sub">Ville de Loos-en-Gohelle · les outils des services</p></div>
+</div></header>
+<main>
+  <h2>Disponible</h2>
+  <div class="grid">
+    <a class="brick" href="salles.html"><span class="ic">📅</span><b>Occupation des salles</b><span class="d">Planning des salles, calendrier et vue pour le chauffage (ENGIE).</span><span class="go">Ouvrir l’outil →</span></a>
 
-async function boot(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session) return loginView();
-  const {data:p}=await sb.from("profiles").select("role").eq("id",session.user.id).single();
-  S.role=p?.role||"lecture"; S.email=session.user.email;
-  await load(); render();
-}
-function loginView(msg){
-  $("#app").innerHTML=`<div class="card" id="login"><h2>Occupation des salles</h2><p class="mut">Ville de Loos-en-Gohelle</p>
-  <label>Adresse mail<br><input id="em" type="email" autocomplete="username" style="width:100%"></label><br><br>
-  <label>Mot de passe<br><input id="pw" type="password" autocomplete="current-password" style="width:100%"></label><br><br>
-  <button class="p" id="go">Se connecter</button><div class="err">${esc(msg||"")}</div></div>`;
-  const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
-    if(error) loginView("Identifiants incorrects."); else boot();};
-  $("#go").onclick=go; $("#pw").onkeydown=e=>{if(e.key==="Enter")go()};
-}
-async function load(){
-  const [l,s,o]=await Promise.all([sb.from("lignes").select("*").order("nom"),sb.from("salles").select("*").order("nom"),sb.from("occupations").select("*").limit(5000)]);
-  S.lignes=l.data||[];S.salles=s.data||[];S.occ=o.data||[];
-  S.sn=Object.fromEntries(S.salles.map(x=>[x.id,x]));S.ln=Object.fromEntries(S.lignes.map(x=>[x.id,x]));
-}
-// occupations d'une date
-function occOn(date){
-  const di=(date.getDay()+6)%7, ds=iso(date);
-  return S.occ.filter(o=>o.type==="ponctuel"?o.date===ds:(o.jour===di&&(!o.du||o.du<=ds)&&(!o.au||ds<=o.au)))
-    .filter(o=>!S.salle||String(o.salle_id)===S.salle)
-    .sort((a,b)=>a.debut.localeCompare(b.debut)||S.sn[a.salle_id].nom.localeCompare(S.sn[b.salle_id].nom));
-}
-function overlaps(list){const r=new Set();for(const a of list)for(const b of list)if(a.id<b.id&&a.salle_id===b.salle_id&&tm(a.debut)<tm(b.fin)&&tm(b.debut)<tm(a.fin)){r.add(a.id);r.add(b.id)}return r}
-function merge(iv){iv=iv.slice().sort((a,b)=>a[0]-b[0]);const r=[];for(const x of iv){const l=r[r.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else r.push([...x])}return r}
-function chauffeTxt(c){return c==null?"—":c==="HG"?"Hors gel":c==="NS"?"Non stop":c==="X"?"Fermé":c.map(w=>hm(w[0])+"–"+hm(w[1])).join(" · ")}
-function sortie(c,iv){ // minutes d'occupation hors plages de chauffe
-  if(c==="NS")return[];const w=Array.isArray(c)?c:[];const out=[];
-  for(const [a,b] of iv){let cur=a;for(const [s,e] of w.slice().sort((x,y)=>x[0]-y[0])){if(e<=cur||s>=b)continue;if(s>cur)out.push([cur,s]);cur=Math.max(cur,e)}if(cur<b)out.push([cur,b])}return out}
-
-function render(){
-  const v=S.view,wk=S.week;
-  let h=`<header><h1>Occupation des salles</h1>
-   ${["semaine","calendrier","engie","regulier"].map(k=>`<button class="${v===k?"act":""}" data-v="${k}">${{semaine:"Liste",calendrier:"Calendrier",engie:"Vue ENGIE",regulier:"Occupations annuelles"}[k]}</button>`).join("")}
-   <span class="mut">${esc(S.email)} · ${S.role}</span><button id="out">Quitter</button></header><main>`;
-  h+=`<div class="bar"><button id="pv">◀</button><b>Semaine du ${fr(wk)} au ${fr(addD(wk,6))}</b><button id="nx">▶</button><button id="td">Aujourd’hui</button>
-   <select id="fs"><option value="">Toutes les salles</option>${S.salles.map(s=>`<option value="${s.id}" ${String(s.id)===S.salle?"selected":""}>${esc(s.nom)}</option>`).join("")}</select>
-   ${canEdit()?`<button class="p" id="add">+ Ajouter</button>`:""}<button id="pr">Imprimer / PDF</button></div>`;
-  h+= v==="semaine"?vSemaine():v==="calendrier"?vCalendrier():v==="engie"?vEngie():vRegulier();
-  $("#app").innerHTML=h+"</main>";
-  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render()});
-  $("#out").onclick=async()=>{await sb.auth.signOut();boot()};
-  $("#pv").onclick=()=>{S.week=addD(wk,-7);render()};$("#nx").onclick=()=>{S.week=addD(wk,7);render()};$("#td").onclick=()=>{S.week=monday(new Date());render()};
-  $("#fs").onchange=e=>{S.salle=e.target.value;render()};$("#pr").onclick=()=>window.print();
-  if($("#add"))$("#add").onclick=()=>form();
-  document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{S.cm=b.dataset.cm;render()});
-  if($("#dj"))$("#dj").onchange=e=>{S.dj=+e.target.value;render()};
-  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>form(S.occ.find(o=>o.id===b.dataset.ed)));
-}
-function rowHtml(o,bad){const s=S.sn[o.salle_id];
-  return `<div class="row"><span class="h">${hm(tm(o.debut))}–${hm(tm(o.fin))}</span><span class="s">${esc(s.nom)}</span><span class="q">${esc(o.qui)}${o.remarque?` <span class="mut">— ${esc(o.remarque)}</span>`:""}</span>
-   ${o.type==="ponctuel"?`<span class="tag">ponctuel</span>`:""}${o.a_verifier?`<span class="tag w">à vérifier</span>`:""}${!o.transmettre?`<span class="tag">non transmis ENGIE</span>`:""}${!s.ligne_id?`<span class="tag">sans ligne ENGIE</span>`:""}${bad?`<span class="tag b">chevauchement</span>`:""}
-   ${canEdit()?`<button data-ed="${o.id}">Modifier</button>`:""}</div>`}
-function vSemaine(){let h="";for(let i=0;i<7;i++){const d=addD(S.week,i),l=occOn(d),ov=overlaps(l);
-  h+=`<div class="card"><h3>${JOURS[i]} ${fr(d)}</h3>${l.length?l.map(o=>rowHtml(o,ov.has(o.id))).join(""):`<span class="mut">Aucune occupation</span>`}</div>`}return h}
-function calGrid(cols,PX,lo,hi,minw,mode){
-  const H=(hi-lo)*PX,today=iso(new Date());
-  let h=`<div class="calw"><div class="cal" style="grid-template-columns:44px repeat(${cols.length},minmax(${minw}px,1fr));min-width:${44+cols.length*minw}px"><div class="ch" style="border-left:0"></div>`;
-  cols.forEach(c=>h+=`<div class="ch ${c.today?"td":""}">${esc(c.label)}</div>`);
-  h+=`<div class="hc" style="height:${H}px">${Array.from({length:hi-lo},(_,k)=>`<span style="top:${k*PX}px">${lo+k}h</span>`).join("")}</div>`;
-  cols.forEach(c=>{
-    const ov=overlaps(c.occs),evs=c.occs.map(o=>({o,a:tm(o.debut),b:tm(o.fin)})).sort((x,y)=>x.a-y.a||y.b-x.b);
-    let cl=[],cur=null;for(const e of evs){if(cur&&e.a<cur.end){cur.items.push(e);cur.end=Math.max(cur.end,e.b)}else{cur={items:[e],end:e.b};cl.push(cur)}}
-    let blocks="";for(const k of cl){const lanes=[];for(const e of k.items){let j=lanes.findIndex(end=>end<=e.a);if(j<0){j=lanes.length;lanes.push(0)}lanes[j]=e.b;e.k=j}
-      for(const e of k.items){const o=e.o,hue=(o.salle_id*47)%360,w=100/lanes.length;
-        blocks+=`<div class="ev ${ov.has(o.id)?"ov":""} ${o.transmettre?"":"nt"}" ${canEdit()?`data-ed="${o.id}"`:""} title="${esc(S.sn[o.salle_id].nom+" — "+o.qui+" "+o.debut.slice(0,5)+"–"+o.fin.slice(0,5))}" style="top:${(e.a/60-lo)*PX}px;height:${Math.max((e.b-e.a)/60*PX-2,16)}px;left:calc(${e.k*w}% + 1px);width:calc(${w}% - 3px);background:hsl(${hue} 60% 85%)"><b>${esc(o.qui)}</b>${hm(e.a)}–${hm(e.b)}</div>`}}
-    h+=`<div class="dc" style="height:${H}px">${blocks}</div>`});
-  return h+"</div></div>"}
-function vCalendrier(){
-  const m=S.cm||"salle",PX=48;
-  let h=`<div class="bar"><button class="${m==="salle"?"act":""}" data-cm="salle">Une salle, toute la semaine</button><button class="${m==="jour"?"act":""}" data-cm="jour">Un jour, toutes les salles</button>`;
-  if(m==="jour"){const di=S.dj??Math.min(6,Math.max(0,Math.round((new Date().setHours(12,0,0,0)-S.week)/864e5))); S.dj=di;
-    h+=`<select id="dj">${JOURS.map((j,i)=>`<option value="${i}" ${i===di?"selected":""}>${j} ${addD(S.week,i).getDate()}</option>`).join("")}</select>`}
-  h+=`</div>`;
-  if(m==="salle"){
-    if(!S.salle) return h+`<div class="card">Choisissez une salle dans la liste « Toutes les salles » ci-dessus pour voir son calendrier de la semaine.</div>`;
-    const days=[0,1,2,3,4,5,6].map(i=>addD(S.week,i)),cols=days.map((d,i)=>({label:JOURS[i][0].toUpperCase()+JOURS[i].slice(1,3)+" "+d.getDate(),today:iso(d)===iso(new Date()),occs:occOn(d)}));
-    let lo=8,hi=20;for(const c of cols)for(const o of c.occs){lo=Math.min(lo,Math.floor(tm(o.debut)/60));hi=Math.max(hi,Math.ceil(tm(o.fin)/60))}
-    return h+`<p class="mut">${esc(S.sn[S.salle].nom)}${S.sn[S.salle].ligne_id?" — ligne ENGIE : "+esc(S.ln[S.sn[S.salle].ligne_id].nom):" — sans ligne ENGIE"}. Contour rouge : chevauchement. Bloc pâle : non transmis à ENGIE.${canEdit()?" Cliquez sur un bloc pour le modifier.":""}</p>`+calGrid(cols,PX,lo,Math.min(24,hi),110,"semaine")}
-  const d=addD(S.week,S.dj),all=occOn(d),by={};all.forEach(o=>(by[o.salle_id]=by[o.salle_id]||[]).push(o));
-  const cols=Object.keys(by).map(id=>({label:S.sn[id].nom,occs:by[id]})).sort((a,b)=>a.label.localeCompare(b.label));
-  if(!cols.length) return h+`<div class="card mut">Aucune occupation ce jour.</div>`;
-  let lo=8,hi=20;for(const o of all){lo=Math.min(lo,Math.floor(tm(o.debut)/60));hi=Math.max(hi,Math.ceil(tm(o.fin)/60))}
-  return h+`<p class="mut">${JOURS[S.dj]} ${fr(d)} : une colonne par salle occupée. Contour rouge : chevauchement. Bloc pâle : non transmis à ENGIE.${canEdit()?" Cliquez sur un bloc pour le modifier.":""}</p>`+calGrid(cols,PX,lo,Math.min(24,hi),96,"jour")}
-function vEngie(){
-  let h=`<p class="mut">Créneaux transmis à ENGIE (« Transmettre = Oui »), regroupés par ligne de chauffe. Rouge : occupation hors des plages de chauffe programmées.</p><table><tr><th>Ligne ENGIE</th>${[0,1,2,3,4,5,6].map(i=>`<th>${JOURS[i]} ${addD(S.week,i).getDate()}</th>`).join("")}</tr>`;
-  const perDay=[0,1,2,3,4,5,6].map(i=>occOn(addD(S.week,i)).filter(o=>o.transmettre));
-  for(const L of S.lignes){const ids=new Set(S.salles.filter(s=>s.ligne_id===L.id).map(s=>s.id));
-    h+=`<tr><td><b>${esc(L.nom)}</b>${L.remarque?`<br><span class="mut">${esc(L.remarque)}</span>`:""}</td>`;
-    for(let i=0;i<7;i++){const mine=perDay[i].filter(o=>ids.has(o.salle_id)),iv=merge(mine.map(o=>[tm(o.debut),tm(o.fin)])),c=(L.chauffe||[])[i],bad=sortie(c,iv);
-      h+=`<td><div class="mut">Chauffe : ${chauffeTxt(c)}</div>${iv.length?`<div>${iv.map(x=>hm(x[0])+"–"+hm(x[1])).join("<br>")}</div>`:""}${bad.length&&iv.length?`<div class="bad">Hors chauffe : ${bad.map(x=>hm(x[0])+"–"+hm(x[1])).join(", ")}</div>`:""}</td>`}
-    h+="</tr>"}
-  return h+"</table>"}
-function vRegulier(){
-  const l=S.occ.filter(o=>o.type==="regulier"&&(!S.salle||String(o.salle_id)===S.salle)).sort((a,b)=>S.sn[a.salle_id].nom.localeCompare(S.sn[b.salle_id].nom)||a.jour-b.jour||a.debut.localeCompare(b.debut));
-  let h=`<div class="card"><h3>Occupations annuelles (${l.length})</h3>`;
-  for(const o of l)h+=`<div class="row"><span class="s">${esc(S.sn[o.salle_id].nom)}</span><span class="h" style="min-width:170px">${JOURS[o.jour]} ${hm(tm(o.debut))}–${hm(tm(o.fin))}</span><span class="q">${esc(o.qui)}${o.du||o.au?` <span class="mut">(${o.du||"…"} → ${o.au||"…"})</span>`:""}</span>${o.a_verifier?`<span class="tag w">à vérifier</span>`:""}${!o.transmettre?`<span class="tag">non transmis</span>`:""}${canEdit()?`<button data-ed="${o.id}">Modifier</button>`:""}</div>`;
-  return h+"</div>"}
-
-function form(o){
-  const n=!o, d=$("#dlg"), o2=o||{type:"regulier",jour:0,debut:"09:00",fin:"12:00",qui:"",transmettre:true,a_verifier:false,remarque:"",salle_id:S.salle||S.salles[0]?.id,date:iso(S.week)};
-  d.innerHTML=`<h3>${n?"Nouvelle occupation":"Modifier"}</h3>
-  <label>Salle</label><select id="f_s">${S.salles.map(s=>`<option value="${s.id}" ${s.id==o2.salle_id?"selected":""}>${esc(s.nom)}</option>`).join("")}</select>
-  <label>Type</label><select id="f_t"><option value="ponctuel" ${o2.type==="ponctuel"?"selected":""}>Ponctuelle (une date)</option><option value="regulier" ${o2.type==="regulier"?"selected":""}>Annuelle (chaque semaine)</option></select>
-  <div id="f_p"></div>
-  <label>Début</label><input id="f_d" type="time" value="${o2.debut.slice(0,5)}"><label>Fin</label><input id="f_f" type="time" value="${o2.fin.slice(0,5)}">
-  <label>Qui / quoi</label><input id="f_q" value="${esc(o2.qui)}">
-  <label>Remarque</label><input id="f_r" value="${esc(o2.remarque||"")}">
-  <label><input type="checkbox" id="f_x" ${o2.transmettre?"checked":""} style="width:auto"> Transmettre à ENGIE</label>
-  <label><input type="checkbox" id="f_v" ${o2.a_verifier?"checked":""} style="width:auto"> À vérifier</label>
-  <div class="err" id="f_e"></div>
-  <p style="display:flex;gap:8px;justify-content:space-between"><span>${n?"":`<button class="d" id="f_del">Supprimer</button>`}</span><span><button id="f_c">Annuler</button> <button class="p" id="f_ok">Enregistrer</button></span></p>`;
-  const per=()=>{const t=$("#f_t").value;$("#f_p").innerHTML=t==="ponctuel"?`<label>Date</label><input id="f_date" type="date" value="${o2.date||iso(S.week)}">`
-    :`<label>Jour</label><select id="f_j">${JOURS.map((j,i)=>`<option value="${i}" ${i===o2.jour?"selected":""}>${j}</option>`).join("")}</select><label>Valable du (facultatif)</label><input id="f_du" type="date" value="${o2.du||""}"><label>Valable au (facultatif)</label><input id="f_au" type="date" value="${o2.au||""}">`};
-  per();$("#f_t").onchange=per;$("#f_c").onclick=()=>d.close();
-  if(!n)$("#f_del").onclick=async()=>{if(confirm("Supprimer cette occupation ?")){const {error}=await sb.from("occupations").delete().eq("id",o.id);if(error)return $("#f_e").textContent=error.message;d.close();await load();render()}};
-  $("#f_ok").onclick=async()=>{
-    const t=$("#f_t").value,r={salle_id:+$("#f_s").value,type:t,debut:$("#f_d").value,fin:$("#f_f").value,qui:$("#f_q").value.trim(),remarque:$("#f_r").value.trim(),transmettre:$("#f_x").checked,a_verifier:$("#f_v").checked,updated_at:new Date().toISOString()};
-    if(t==="ponctuel"){r.date=$("#f_date").value;r.jour=null;r.du=null;r.au=null}else{r.jour=+$("#f_j").value;r.du=$("#f_du").value||null;r.au=$("#f_au").value||null;r.date=null}
-    if(!r.qui||!r.debut||!r.fin||r.fin<=r.debut||(t==="ponctuel"&&!r.date))return $("#f_e").textContent="Complétez salle, horaires (fin après début) et « qui / quoi ».";
-    // conflit : même salle, même jour, créneaux qui se chevauchent
-    const clash=S.occ.filter(x=>x.id!==o?.id&&x.salle_id===r.salle_id&&x.debut<r.fin&&r.debut<x.fin&&(t==="ponctuel"?(x.type==="ponctuel"?x.date===r.date:(x.jour===(new Date(r.date+"T12:00").getDay()+6)%7&&(!x.du||x.du<=r.date)&&(!x.au||r.date<=x.au))):(x.type==="regulier"?x.jour===r.jour:(new Date(x.date+"T12:00").getDay()+6)%7===r.jour)));
-    if(clash.length&&!confirm("Attention : cette salle est déjà occupée sur ce créneau ("+clash.map(x=>x.qui+" "+x.debut.slice(0,5)+"–"+x.fin.slice(0,5)).join(", ")+"). Enregistrer quand même ?"))return;
-    const q=n?sb.from("occupations").insert(r):sb.from("occupations").update(r).eq("id",o.id);
-    const {error}=await q;if(error)return $("#f_e").textContent="Erreur : "+error.message;
-    d.close();await load();render()};
-  d.showModal();
-}
-boot();
-</script></body></html>
+    <a class="brick" href="actus.html"><span class="ic">📰</span><b>Actualités</b><span class="d">Informations internes de la mairie et fil de la page Facebook de la ville.</span><span class="go">Voir les actualités →</span></a>
+  </div>
+  <h2>Idées à l’étude</h2>
+  <div class="grid">
+    <div class="brick soon"><span class="ic">📝</span><b>Demandes de salles par les associations</b><span class="tag">Idée · bientôt ?</span></div>
+    <div class="brick soon"><span class="ic">🛠️</span><b>Suivi des interventions techniques</b><span class="tag">Idée · bientôt ?</span></div>
+    <div class="brick soon"><span class="ic">🪑</span><b>Prêt de matériel</b><span class="tag">Idée · bientôt ?</span></div>
+    <div class="brick soon"><span class="ic">🚐</span><b>Véhicules municipaux</b><span class="tag">Idée · bientôt ?</span></div>
+  </div>
+</main>
+<footer>Espace en test. Une idée, un bug, un besoin ? Dites-le à Lucas Nyszak.</footer>
+</body></html>

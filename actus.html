@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actualités — Espace agents</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--bad:#f07a70}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--acc);font-weight:600;text-decoration:none}header h1{font-size:18px;margin:0 auto 0 0}
+main{max-width:860px;margin:0 auto;padding:20px}
+button,input,textarea{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 2px;font-size:17px}.mut{color:var(--mut);font-size:13px}.pin{color:var(--acc);font-weight:600;font-size:12px}
+.card p{white-space:pre-wrap;margin:8px 0 0}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
+input,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:4px 0}
+.err{color:var(--bad)}iframe{border:0;width:100%;max-width:500px;height:700px;background:#fff;border-radius:10px}
+</style></head><body>
+<header><a href="./">← Accueil</a><h1>Actualités</h1><span class="mut" id="who"></span></header>
+<main id="m"></main>
+<script>
+const SUPABASE_URL = "https://brwyyesdwmzythvrnzyu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_KbYnN5cibEmEbkfQiH51eg_PKrg2MiI";
+// Adresse de la page Facebook de la ville, par exemple "https://www.facebook.com/NomDeLaPage" (laisser vide pour masquer le bloc)
+const FACEBOOK_URL = "https://www.facebook.com/jaime.loosengohelle";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let admin=false,email="";
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$("#m").innerHTML=`<div class="card">Connectez-vous d’abord depuis l’outil <a href="salles.html">Occupation des salles</a>, puis revenez sur cette page.</div>`+fb();bindFb();return}
+  email=session.user.email;$("#who").textContent=email;
+  const {data:p}=await sb.from("profiles").select("role").eq("id",session.user.id).single();admin=p?.role==="admin";
+  render()}
+async function render(){
+  const {data,error}=await sb.from("actualites").select("*").order("epingle",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+  let h=`<h2>Actualités internes</h2>`;
+  if(admin)h+=`<div class="card"><b>Publier une actualité</b><input id="t" placeholder="Titre"><textarea id="x" rows="4" placeholder="Texte"></textarea><label><input type="checkbox" id="e" style="width:auto"> Épingler en haut</label><p><button class="p" id="pub">Publier</button> <span class="err" id="er"></span></p></div>`;
+  if(error)h+=`<div class="card err">Impossible de charger les actualités.</div>`;
+  else if(!data.length)h+=`<div class="card mut">Aucune actualité pour le moment.</div>`;
+  else h+=data.map(a=>`<div class="card">${a.epingle?`<div class="pin">📌 Épinglé</div>`:""}<h3>${esc(a.titre)}</h3><div class="mut">${new Date(a.created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</div><p>${esc(a.texte)}</p>${admin?`<p><button data-del="${a.id}">Supprimer</button></p>`:""}</div>`).join("");
+  $("#m").innerHTML=h+fb();bindFb();
+  if(admin){$("#pub").onclick=async()=>{const t=$("#t").value.trim();if(!t)return $("#er").textContent="Le titre est obligatoire.";
+      const {error}=await sb.from("actualites").insert({titre:t,texte:$("#x").value.trim(),epingle:$("#e").checked,auteur:email});if(error)return $("#er").textContent=error.message;render()};
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Supprimer cette actualité ?")){await sb.from("actualites").delete().eq("id",b.dataset.del);render()}})}}
+function fb(){if(!FACEBOOK_URL)return"";
+  return `<h2>Page Facebook de la ville</h2><div class="card" id="fb"><p class="mut" style="margin:0 0 10px">Le fil Facebook est fourni par Meta. En l’affichant, des cookies et traceurs de Facebook peuvent être déposés sur votre navigateur.</p><button class="p" id="fbgo">Afficher le fil Facebook</button> <a href="${esc(FACEBOOK_URL)}" target="_blank" rel="noopener">Ouvrir sur Facebook ↗</a></div>`}
+function bindFb(){const b=$("#fbgo");if(b)b.onclick=()=>{$("#fb").innerHTML=`<iframe loading="lazy" title="Page Facebook de la ville" src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(FACEBOOK_URL)}&tabs=timeline&width=500&height=700&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" allow="encrypted-media"></iframe><p><a href="${esc(FACEBOOK_URL)}" target="_blank" rel="noopener">Ouvrir sur Facebook ↗</a></p>`}}
+boot();
+</script></body></html>
