@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L’Écho loossois — Espace agents</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--acc);font-weight:600;text-decoration:none}header h1{font-size:18px;margin:0 auto 0 0}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+iframe{display:block;width:100%;height:min(78vh,720px);border:0}
+.links{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}.links a{color:var(--acc);font-weight:600}
+.mut{color:var(--mut);font-size:13px;margin-top:10px}
+</style></head><body>
+<header><a href="./">← Accueil</a><h1>L’Écho loossois</h1></header>
+<main>
+  <div class="frame"><iframe id="r" title="L’Écho loossois" loading="lazy" allowfullscreen allow="fullscreen"></iframe></div>
+  <div class="links">
+    <a href="https://loos-en-gohelle.fr/lechos-loossois/" target="_blank" rel="noopener">Tous les numéros et les archives (depuis 1968) ↗</a>
+  </div>
+  <p class="mut">Si le journal ne s’affiche pas ci-dessus, utilisez le lien « Tous les numéros ».</p>
+</main>
+<script>
+// Code du numéro à afficher. Pour changer de numéro : ouvrir le numéro sur Calaméo, copier le code de l'adresse (bkcode=...) et le coller ici.
+const ECHO_BKCODE = "007154226e2178b05165a";
+document.getElementById("r").src = "https://v.calameo.com/?bkcode=" + encodeURIComponent(ECHO_BKCODE) + "&mode=mini&showsharemenu=false";
+</script>
+</body></html>
