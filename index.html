@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace agents — Ville de Loos-en-Gohelle</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee;--warn:#8a4b00;--warnbg:#fff3df;--warnline:#e9b45f}
 @media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28;--warn:#ffd596;--warnbg:#3a2b12;--warnline:#8a6a2a}}
@@ -21,6 +22,7 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)
 .brick .ic{font-size:26px;line-height:1}.brick b{font-size:17px}.brick .d{color:var(--mut);font-size:14px}
 a.brick{border-color:var(--acc);background:var(--acc2);transition:transform .12s,box-shadow .12s}
 a.brick:hover,a.brick:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);outline:none}
+.cnt{display:none;gap:6px;flex-wrap:wrap}.cnt span{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--warnbg);color:var(--warn);border:1px solid var(--warnline)}.cnt span.n{background:#b42318;color:#fff;border-color:#b42318}
 a.brick .go{margin-top:auto;color:var(--acc);font-weight:600;font-size:14px}
 .brick.soon{border-style:dashed;background:transparent;opacity:.85;min-height:100px}
 .tag{align-self:flex-start;margin-top:auto;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mut)}
@@ -46,7 +48,7 @@ details{margin-bottom:10px}summary{cursor:pointer;color:var(--mut);font-size:13p
     <div class="grid">
       <a class="brick" href="salles.html"><span class="ic">📅</span><b>Occupation des salles</b><span class="d">Planning des salles, calendrier et vue pour le chauffage (ENGIE).</span><span class="go">Ouvrir l’outil →</span></a>
       <a class="brick" href="conges.html"><span class="ic">🕒</span><b>Congés et récupération</b><span class="d">Demandes de congés et de récupération, validation par le responsable.</span><span class="go">Tester le prototype →</span><span class="tag" style="margin-top:0">Prototype · données fictives</span></a>
-      <a class="brick" href="demande-info.html"><span class="ic">🖥️</span><b>Demande informatique</b><span class="d">Messagerie : ticket auprès de la CALL. Autres demandes : suivies dans cet espace.</span><span class="go">Faire une demande →</span></a>
+      <a class="brick" href="demande-info.html"><span class="ic">🖥️</span><b>Demande informatique</b><span class="d">Messagerie : ticket auprès de la CALL. Autres demandes : suivies dans cet espace.</span><span class="cnt" id="cnt"></span><span class="go">Faire une demande →</span></a>
     </div>
   </section>
 
@@ -64,6 +66,7 @@ details{margin-bottom:10px}summary{cursor:pointer;color:var(--mut);font-size:13p
     <div class="grid">
       <a class="brick" href="actus.html"><span class="ic">📰</span><b>Actualités</b><span class="d">Informations internes de la mairie et fil de la page Facebook de la ville.</span><span class="go">Voir les actualités →</span></a>
       <a class="brick" href="echo.html"><span class="ic">🗞️</span><b>L’Écho loossois</b><span class="d">Le journal de la ville, à lire directement ici.</span><span class="go">Lire le journal →</span></a>
+      <a class="brick" href="https://france-territoriale.yeswiki.pro/?PagePrincipale" target="_blank" rel="noopener"><span class="ic">🌐</span><b>Wiki France Territoriale</b><span class="d">Le commun numérique des agents territoriaux : fiches, retours d’expérience, ressources.</span><span class="go">Ouvrir le wiki ↗</span></a>
       <a class="brick" href="faq.html"><span class="ic">❓</span><b>Je cherche… (FAQ)</b><span class="d">Réponses aux questions fréquentes sur les outils.</span><span class="go">Trouver une réponse →</span></a>
       <a class="brick" href="pcs.html"><span class="ic">🛟</span><b>Plan communal de sauvegarde</b><span class="d">Annuaire de crise et consignes en cas d’alerte.</span><span class="tag" style="margin-top:auto">Contenu à venir</span></a>
     </div>
@@ -100,5 +103,19 @@ document.getElementById("q").addEventListener("input",e=>{
   if(q)document.getElementById("bientot").open=true;
   document.getElementById("none").style.display=(q&&!n)?"block":"none";
 });
+
+// Compteur des demandes informatiques (visible seulement pour l'administrateur / le support connecté)
+(async()=>{try{
+  const sb=supabase.createClient("https://brwyyesdwmzythvrnzyu.supabase.co","sb_publishable_KbYnN5cibEmEbkfQiH51eg_PKrg2MiI");
+  const {data:{session}}=await sb.auth.getSession();if(!session)return;
+  const {data:p}=await sb.from("profiles").select("role").eq("id",session.user.id).single();
+  if(!p||!["admin","support"].includes(p.role))return;
+  const c=async st=>{const {count}=await sb.from("demandes_info").select("id",{count:"exact",head:true}).eq("statut",st);return count||0};
+  const [n,e]=await Promise.all([c("nouvelle"),c("en_cours")]);
+  const box=document.getElementById("cnt");if(!box||(!n&&!e))return;
+  box.style.display="flex";
+  if(n){const a=document.createElement("span");a.className="n";a.textContent=n+(n>1?" nouvelles":" nouvelle");box.appendChild(a)}
+  if(e){const a=document.createElement("span");a.textContent=e+" en cours";box.appendChild(a)}
+}catch(_){}})();
 </script>
 </body></html>
