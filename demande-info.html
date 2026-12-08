@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demande informatique — Espace agents</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee;--ok:#1d7a46;--warn:#9a5b00;--bad:#b42318;--badbg:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28;--ok:#5cc08a;--warn:#ffd596;--bad:#f07a70;--badbg:#3a1d1a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--acc);font-weight:600;text-decoration:none}header h1{font-size:18px;margin:0 auto 0 0}
+main{max-width:900px;margin:0 auto;padding:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px}
+.choice{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.choice b{font-size:17px}.choice .d{color:var(--mut);font-size:14px}.choice .go{margin-top:auto;color:var(--acc);font-weight:600}
+.choice.act{border-color:var(--acc);background:var(--acc2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mut{color:var(--mut);font-size:13px}.err{color:var(--bad);margin-top:8px}.okm{color:var(--ok);margin-top:8px}
+.tag{font-size:12px;border-radius:999px;padding:1px 10px;border:1px solid var(--line);white-space:nowrap}
+.tag.w{color:var(--warn);border-color:var(--warn)}.tag.o{color:var(--ok);border-color:var(--ok)}.tag.b{color:var(--bad);border-color:var(--bad)}
+.req{padding:12px 0;border-top:1px solid var(--line)}.req:first-of-type{border-top:0}
+.req .h{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.req .h b{flex:1;min-width:180px}
+.rep{margin-top:6px;background:var(--acc2);border-radius:8px;padding:8px 10px;font-size:14px}
+</style></head><body>
+<header><a href="./">← Accueil</a><h1>Demande informatique</h1><span class="mut" id="who"></span><button id="out" style="display:none">Quitter</button></header>
+<main id="m"></main>
+<script>
+const SUPABASE_URL = "https://brwyyesdwmzythvrnzyu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_KbYnN5cibEmEbkfQiH51eg_PKrg2MiI";
+const GLPI_CALL = "https://glpi.mutu-lenslievin.fr/front/central.php";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["Poste de travail (ordinateur, écran)","Imprimante / copieur","Téléphonie","Accès, compte ou mot de passe","Logiciel métier","Réseau / internet","Autre"];
+const ST={nouvelle:["Nouvelle","w"],en_cours:["En cours","w"],resolue:["Résolue","o"],fermee:["Fermée",""]};
+const UR={normale:"Normale",urgente:"Urgente",bloquante:"Bloquante"};
+let me={email:"",role:"",id:""},flash=null,formOpen=false;
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return loginView();
+  me.id=session.user.id;me.email=session.user.email;
+  const {data:p}=await sb.from("profiles").select("role").eq("id",me.id).single();me.role=p?.role||"lecture";
+  $("#who").textContent=me.email;$("#out").style.display="";$("#out").onclick=async()=>{await sb.auth.signOut();boot()};
+  render()}
+function loginView(msg){$("#who").textContent="";$("#out").style.display="none";
+  $("#m").innerHTML=`${choices(false)}<div class="card" style="max-width:380px"><b>Se connecter pour les autres demandes</b><label>Adresse mail</label><input id="em" type="email" autocomplete="username"><label>Mot de passe</label><input id="pw" type="password" autocomplete="current-password"><p><button class="p" id="go">Se connecter</button></p><div class="err">${esc(msg||"")}</div></div>`;
+  const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(error)loginView("Identifiants incorrects.");else boot()};
+  $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+function choices(logged){return `<div class="two">
+  <a class="choice" href="${GLPI_CALL}" target="_blank" rel="noopener"><span style="font-size:26px">✉️</span><b>Problème de messagerie (BlueMind)</b><span class="d">Les demandes liées à la messagerie collaborative sont traitées par la CALL, dans son outil de tickets (GLPI). Connectez-vous avec vos identifiants habituels.</span><span class="go">Ouvrir le GLPI de la CALL ↗</span></a>
+  <div class="choice act"><span style="font-size:26px">🖥️</span><b>Autre demande informatique</b><span class="d">Poste de travail, imprimante, accès, logiciel, réseau : demande suivie dans cet espace par la commune.</span>${logged?`<button class="p" id="new" style="align-self:flex-start;margin-top:auto">+ Nouvelle demande</button>`:`<span class="mut" style="margin-top:auto">Connexion requise ci-dessous.</span>`}</div></div>`}
+async function render(){
+  const canHandle=me.role==="admin"||me.role==="support",canAsk=canHandle||me.role==="saisie";
+  const {data,error}=await sb.from("demandes_info").select("*").order("created_at",{ascending:false}).limit(300);
+  const all=data||[],mine=all.filter(r=>r.created_by===me.id);
+  let h=choices(canAsk);
+  if(!canAsk)h+=`<div class="card mut">Votre compte n’a pas le droit de déposer une demande dans cet espace. Contactez la direction générale des services.</div>`;
+  if(flash){h+=`<div class="card ${flash[0]==="e"?"err":"okm"}" style="margin-top:0">${esc(flash[1])}</div>`;flash=null}
+  if(formOpen&&canAsk)h+=`<div class="card"><b>Nouvelle demande</b><label>Titre court</label><input id="t" maxlength="120" placeholder="Ex. : l’imprimante du service ne fonctionne plus">
+   <div class="row2"><div><label>Catégorie</label><select id="c">${CATS.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div><div><label>Urgence</label><select id="u"><option value="normale">Normale</option><option value="urgente">Urgente</option><option value="bloquante">Bloquante (je ne peux plus travailler)</option></select></div></div>
+   <label>Service / lieu</label><input id="l" placeholder="Ex. : accueil de la mairie">
+   <label>Description</label><textarea id="d" rows="4" placeholder="Que s’est-il passé ? Depuis quand ? Message d’erreur éventuel ?"></textarea>
+   <p class="mut">N’indiquez jamais de mot de passe dans une demande.</p>
+   <p><button class="p" id="send">Envoyer</button> <button id="cancel">Annuler</button></p><div class="err" id="er"></div></div>`;
+  h+=`<h2>Mes demandes</h2><div class="card">${error?`<span class="err">Impossible de charger les demandes.</span>`:mine.length?mine.map(r=>item(r,false)).join(""):`<span class="mut">Aucune demande pour le moment.</span>`}</div>`;
+  if(canHandle){const o=all.filter(r=>r.created_by!==me.id);h+=`<h2>Demandes de l’ensemble des agents (${o.length})</h2><div class="card">${o.length?o.map(r=>item(r,true)).join(""):`<span class="mut">Aucune demande.</span>`}</div>`}
+  $("#m").innerHTML=h;
+  if($("#new"))$("#new").onclick=()=>{formOpen=true;render()};
+  if($("#cancel"))$("#cancel").onclick=()=>{formOpen=false;render()};
+  if($("#send"))$("#send").onclick=send;
+  document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>save(b.dataset.save))}
+function item(r,handle){const s=ST[r.statut];
+  return `<div class="req"><div class="h"><b>#${r.id} · ${esc(r.titre)}</b><span class="tag ${s[1]}">${s[0]}</span>${r.urgence!=="normale"?`<span class="tag b">${UR[r.urgence]}</span>`:""}</div>
+   <div class="mut">${esc(r.categorie)} · ${new Date(r.created_at).toLocaleDateString("fr-FR")}${handle?` · ${esc(r.demandeur||"")}`:""}${r.lieu?` · ${esc(r.lieu)}`:""}</div>
+   ${r.description?`<div style="white-space:pre-wrap;margin-top:4px">${esc(r.description)}</div>`:""}
+   ${r.reponse&&!handle?`<div class="rep"><b>Réponse :</b> ${esc(r.reponse)}</div>`:""}
+   ${handle?`<div class="row2" style="margin-top:8px"><div><label>Statut</label><select id="s${r.id}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===r.statut?"selected":""}>${v[0]}</option>`).join("")}</select></div><div><label>Réponse à l’agent</label><input id="r${r.id}" value="${esc(r.reponse||"")}"></div></div><p><button data-save="${r.id}">Enregistrer</button></p>`:""}</div>`}
+async function send(){const t=$("#t").value.trim(),d=$("#d").value.trim();
+  if(!t||!d)return $("#er").textContent="Le titre et la description sont obligatoires.";
+  const {error}=await sb.from("demandes_info").insert({titre:t,categorie:$("#c").value,urgence:$("#u").value,lieu:$("#l").value.trim(),description:d,demandeur:me.email});
+  if(error)return $("#er").textContent="Erreur : "+error.message;
+  formOpen=false;flash=["o","Demande envoyée. Vous pouvez suivre son état ci-dessous."];render()}
+async function save(id){const {error}=await sb.from("demandes_info").update({statut:$("#s"+id).value,reponse:$("#r"+id).value.trim(),updated_at:new Date().toISOString()}).eq("id",id);
+  flash=error?["e","Erreur : "+error.message]:["o","Demande #"+id+" mise à jour."];render()}
+boot();
+</script></body></html>
