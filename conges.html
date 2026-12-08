@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Congés et récupération (prototype) — Espace agents</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dedbd1;--acc:#17624f;--acc2:#e7f2ee;--ok:#1d7a46;--warn:#9a5b00;--warnbg:#fff3df;--bad:#b42318;--badbg:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#13171b;--card:#1c2127;--ink:#e8eaee;--mut:#9aa3b2;--line:#2c333c;--acc:#5fc3a5;--acc2:#1b2d28;--ok:#5cc08a;--warn:#ffd596;--warnbg:#3a2b12;--bad:#f07a70;--badbg:#3a1d1a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--acc);font-weight:600;text-decoration:none}header h1{font-size:18px;margin:0 auto 0 0}
+.proto{background:var(--warnbg);color:var(--warn);text-align:center;padding:6px 12px;font-weight:600;font-size:13px}
+main{max-width:980px;margin:0 auto;padding:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.p{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}button.act{border-color:var(--acc);color:var(--acc);font-weight:600}button.d{color:var(--bad)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}.cards .card{margin:0}
+.big{font-size:28px;font-weight:700;line-height:1.1}.mut{color:var(--mut);font-size:13px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 0 10px}
+label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tag{font-size:12px;border-radius:999px;padding:1px 10px;border:1px solid var(--line)}
+.tag.w{color:var(--warn);border-color:var(--warn)}.tag.o{color:var(--ok);border-color:var(--ok)}.tag.b{color:var(--bad);border-color:var(--bad)}
+.req{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.req:first-of-type{border-top:0}
+.req .t{flex:1;min-width:200px}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}.msg.w{background:var(--warnbg);color:var(--warn)}.msg.b{background:var(--badbg);color:var(--bad)}.msg.o{background:var(--acc2);color:var(--ok)}
+table.cal{border-collapse:collapse;width:100%;table-layout:fixed}.cal th{font-size:12px;color:var(--mut);padding:4px}
+.cal td{border:1px solid var(--line);height:84px;vertical-align:top;padding:3px 4px;font-size:12px;background:var(--card)}
+.cal td.we{background:var(--bg);color:var(--mut)}.cal td.fe{background:var(--acc2)}.cal td.alert{background:var(--badbg)}
+.cal .n{font-weight:700;font-size:12px}.cal .who{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style></head><body>
+<div class="proto">PROTOTYPE · données fictives · rien n’est enregistré (tout est effacé au rechargement de la page)</div>
+<header><a href="./">← Accueil</a><h1>Congés et récupération</h1>
+<button id="vAgent">Vue agent</button><button id="vResp">Vue responsable</button></header>
+<main id="m"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const D=s=>new Date(s+"T12:00:00");const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fr=s=>D(s).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+// jours fériés (France métropolitaine)
+function feries(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  const p=new Date(y,mo-1,da,12),s=new Set([y+"-01-01",iso(addD(p,1)),y+"-05-01",y+"-05-08",iso(addD(p,39)),iso(addD(p,50)),y+"-07-14",y+"-08-15",y+"-11-01",y+"-11-11",y+"-12-25"]);return s}
+const FER={};const isFerie=s=>{const y=+s.slice(0,4);return (FER[y]=FER[y]||feries(y)).has(s)};
+const ouvre=s=>{const d=D(s).getDay();return d!==0&&d!==6&&!isFerie(s)};
+// jours décomptés d'un congé (demi-journées incluses)
+function nbJours(deb,fin,hd,hf){let n=0;for(let d=D(deb);iso(d)<=fin;d=addD(d,1)){if(ouvre(iso(d)))n++}
+  if(ouvre(deb)&&hd==="apm")n-=.5;if(ouvre(fin)&&hf==="midi")n-=.5;return n}
+const AGENTS=[{id:1,nom:"Agent 1",service:"Accueil"},{id:2,nom:"Agent 2",service:"Accueil"},{id:3,nom:"Agent 3",service:"Accueil"},{id:4,nom:"Agent 4",service:"Accueil"}];
+const SEUIL=2; // nombre d'absents du service à partir duquel on alerte
+let REQ=[
+ {id:1,agent:1,type:"cp",deb:"2026-12-21",fin:"2026-12-24",hd:"jour",hf:"soir",jours:4,statut:"validee",com:""},
+ {id:2,agent:2,type:"cp",deb:"2026-12-22",fin:"2026-12-31",hd:"jour",hf:"soir",jours:6,statut:"validee",com:""},
+ {id:3,agent:3,type:"recup",deb:"2026-12-18",fin:"2026-12-18",heures:3.5,statut:"validee",com:""},
+ {id:4,agent:4,type:"cp",deb:"2027-02-15",fin:"2027-02-19",hd:"jour",hf:"soir",jours:5,statut:"attente",com:"Vacances scolaires"}];
+const SOLDE={1:{cp:25,pris:6,recup:7.5},2:{cp:25,pris:9,recup:0},3:{cp:25,pris:12,recup:11},4:{cp:25,pris:3,recup:4}};
+let S={vue:"agent",me:1,mois:new Date(2026,11,1),msg:null,nid:10};
+const reserve=(a,t)=>REQ.filter(r=>r.agent===a&&r.statut==="attente"&&r.type===t).reduce((s,r)=>s+(t==="cp"?r.jours:r.heures),0);
+const pris=(a,t)=>REQ.filter(r=>r.agent===a&&r.statut==="validee"&&r.type===t).reduce((s,r)=>s+(t==="cp"?r.jours:r.heures),0);
+const soldeCP=a=>SOLDE[a].cp-SOLDE[a].pris-pris(a,"cp"), soldeRecup=a=>SOLDE[a].recup-pris(a,"recup");
+const nom=id=>AGENTS.find(a=>a.id===id).nom;
+const ST={attente:["En attente","w"],validee:["Validée","o"],refusee:["Refusée","b"],annulee:["Annulée",""]};
+function libelle(r){return r.type==="cp"?`Congé annuel · ${r.deb===r.fin?fr(r.deb):fr(r.deb)+" → "+fr(r.fin)} · ${r.jours} j`:`Récupération · ${fr(r.deb)} · ${r.heures} h`}
+function absentsLe(s,service){return REQ.filter(r=>r.statut!=="refusee"&&r.statut!=="annulee"&&AGENTS.find(a=>a.id===r.agent).service===service&&r.deb<=s&&s<=r.fin&&ouvre(s))}
+
+function render(){
+  $("#vAgent").className=S.vue==="agent"?"act":"";$("#vResp").className=S.vue==="resp"?"act":"";
+  $("#m").innerHTML=S.vue==="agent"?vAgent():vResp();bind()}
+function msgHtml(){if(!S.msg)return"";const h=`<div class="msg ${S.msg[0]}">${esc(S.msg[1])}</div>`;return h}
+function vAgent(){const a=S.me;
+  const mine=REQ.filter(r=>r.agent===a).sort((x,y)=>y.deb.localeCompare(x.deb));
+  return `<div class="cards">
+   <div class="card"><div class="mut">Congés annuels restants</div><div class="big">${soldeCP(a)} j</div><div class="mut">sur ${SOLDE[a].cp} j${reserve(a,"cp")?` · dont ${reserve(a,"cp")} j en attente de validation`:""}</div></div>
+   <div class="card"><div class="mut">Récupération disponible</div><div class="big">${soldeRecup(a)} h</div><div class="mut">${reserve(a,"recup")?`dont ${reserve(a,"recup")} h en attente`:"heures à récupérer"}</div></div>
+  </div>${msgHtml()}
+  <div class="card"><b>Nouvelle demande</b>
+   <label>Type</label><select id="t"><option value="cp">Congé annuel</option><option value="recup">Récupération (heures)</option></select>
+   <div id="f"></div><p><button class="p" id="send">Envoyer la demande</button></p></div>
+  <h2>Mes demandes</h2><div class="card">${mine.length?mine.map(r=>`<div class="req"><div class="t">${libelle(r)}${r.com?`<div class="mut">${esc(r.com)}</div>`:""}${r.motif?`<div class="mut">Motif du refus : ${esc(r.motif)}</div>`:""}</div><span class="tag ${ST[r.statut][1]}">${ST[r.statut][0]}</span>${r.statut==="attente"?`<button class="d" data-an="${r.id}">Annuler</button>`:""}</div>`).join(""):`<span class="mut">Aucune demande.</span>`}</div>`}
+function formHtml(t){return t==="cp"?`<div class="row2"><div><label>Premier jour d’absence</label><input type="date" id="d1" value="2027-01-04"></div><div><label>&nbsp;</label><select id="h1"><option value="jour">Journée entière</option><option value="apm">À partir de l’après-midi</option></select></div>
+   <div><label>Dernier jour d’absence</label><input type="date" id="d2" value="2027-01-08"></div><div><label>&nbsp;</label><select id="h2"><option value="soir">Jusqu’au soir</option><option value="midi">Jusqu’à midi</option></select></div></div>
+   <div id="calc" class="mut" style="margin-top:8px"></div><label>Commentaire (facultatif)</label><input id="c">`
+   :`<div class="row2"><div><label>Date</label><input type="date" id="d1" value="2027-01-12"></div><div><label>Nombre d’heures</label><input type="number" id="hh" min="0.5" max="7" step="0.5" value="3.5"></div></div><label>Commentaire (facultatif)</label><input id="c">`}
+function calc(){const el=$("#calc");if(!el)return;const d1=$("#d1").value,d2=$("#d2").value;if(!d1||!d2||d2<d1){el.textContent="";return}
+  const n=nbJours(d1,d2,$("#h1").value,$("#h2").value);el.textContent=`Décompté : ${n} jour(s) ouvré(s) (week-ends et jours fériés exclus).`}
+function vResp(){const att=REQ.filter(r=>r.statut==="attente"&&AGENTS.find(a=>a.id===r.agent).service==="Accueil");
+  const y=S.mois.getFullYear(),m=S.mois.getMonth(),first=new Date(y,m,1,12),off=(first.getDay()+6)%7,nb=new Date(y,m+1,0).getDate();
+  let cells="";for(let i=0;i<Math.ceil((off+nb)/7)*7;i++){const dn=i-off+1;if(dn<1||dn>nb){cells+=(i%7===0?"<tr>":"")+`<td class="we"></td>`+(i%7===6?"</tr>":"");continue}
+    const s=iso(new Date(y,m,dn,12)),ab=absentsLe(s,"Accueil"),we=!ouvre(s),cls=we?(isFerie(s)?"fe":"we"):(ab.length>=SEUIL?"alert":"");
+    cells+=(i%7===0?"<tr>":"")+`<td class="${cls}"><span class="n">${dn}</span>${isFerie(s)?`<span class="who">férié</span>`:""}${ab.map(r=>`<span class="who">${esc(nom(r.agent))}${r.statut==="attente"?" ?":""}${r.type==="recup"?" (récup)":""}</span>`).join("")}</td>`+(i%7===6?"</tr>":"")}
+  return `<p class="mut">Vue du responsable du service <b>Accueil</b> (4 agents). Alerte rouge quand ${SEUIL} agents ou plus sont absents le même jour.</p>${msgHtml()}
+   <h2>Demandes à valider (${att.length})</h2><div class="card">${att.length?att.map(r=>{const ab=[];for(let d=D(r.deb);iso(d)<=r.fin;d=addD(d,1)){const s=iso(d);const o=absentsLe(s,"Accueil").filter(x=>x.id!==r.id&&x.statut==="validee");if(ouvre(s)&&o.length+1>=SEUIL)ab.push(fr(s))}
+    return `<div class="req"><div class="t"><b>${esc(nom(r.agent))}</b> · ${libelle(r)}${r.com?`<div class="mut">${esc(r.com)}</div>`:""}${ab.length?`<div class="mut" style="color:var(--bad)">⚠ ${SEUIL} absents ou plus le ${ab.slice(0,3).join(", ")}${ab.length>3?"…":""}</div>`:""}</div><input style="width:180px" placeholder="Motif si refus" id="mo${r.id}"><button class="p" data-ok="${r.id}">Valider</button><button class="d" data-ko="${r.id}">Refuser</button></div>`}).join(""):`<span class="mut">Aucune demande en attente.</span>`}</div>
+   <h2>Calendrier du service</h2><div class="card"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button id="pm">◀</button><b style="min-width:150px;text-align:center;text-transform:capitalize">${MOIS[m]} ${y}</b><button id="nm">▶</button></div>
+   <table class="cal"><tr><th>lun</th><th>mar</th><th>mer</th><th>jeu</th><th>ven</th><th>sam</th><th>dim</th></tr>${cells}</table><p class="mut">« ? » = demande en attente.</p></div>`}
+function bind(){
+  $("#t")&&($("#t").onchange=e=>{$("#f").innerHTML=formHtml(e.target.value);hook()},$("#f").innerHTML=formHtml("cp"),hook());
+  $("#send")&&($("#send").onclick=envoyer);
+  document.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>{REQ.find(r=>r.id==b.dataset.an).statut="annulee";S.msg=["o","Demande annulée."];render()});
+  document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{REQ.find(r=>r.id==b.dataset.ok).statut="validee";S.msg=["o","Demande validée. L’agent en serait informé par mail."];render()});
+  document.querySelectorAll("[data-ko]").forEach(b=>b.onclick=()=>{const r=REQ.find(x=>x.id==b.dataset.ko);r.statut="refusee";r.motif=($("#mo"+r.id).value||"").trim()||"Non précisé";S.msg=["o","Demande refusée. L’agent en serait informé par mail."];render()});
+  $("#pm")&&($("#pm").onclick=()=>{S.mois=new Date(S.mois.getFullYear(),S.mois.getMonth()-1,1);render()},$("#nm").onclick=()=>{S.mois=new Date(S.mois.getFullYear(),S.mois.getMonth()+1,1);render()})}
+function hook(){["d1","d2","h1","h2"].forEach(i=>$("#"+i)&&($("#"+i).onchange=calc));calc()}
+function envoyer(){const a=S.me,t=$("#t").value,d1=$("#d1").value,c=$("#c").value.trim();let r;
+  if(t==="cp"){const d2=$("#d2").value,hd=$("#h1").value,hf=$("#h2").value;
+    if(!d1||!d2||d2<d1)return S.msg=["b","Vérifiez les dates : le dernier jour doit être après le premier."],render();
+    const n=nbJours(d1,d2,hd,hf);if(n<=0)return S.msg=["b","Cette période ne contient aucun jour ouvré."],render();
+    if(n>soldeCP(a)-reserve(a,"cp"))return S.msg=["b",`Solde insuffisant : ${n} j demandés, ${soldeCP(a)-reserve(a,"cp")} j disponibles.`],render();
+    r={type:"cp",deb:d1,fin:d2,hd,hf,jours:n}}
+  else{const h=parseFloat($("#hh").value);if(!d1||!(h>0))return S.msg=["b","Indiquez une date et un nombre d’heures."],render();
+    if(!ouvre(d1))return S.msg=["b","Cette date n’est pas un jour ouvré."],render();
+    if(h>soldeRecup(a)-reserve(a,"recup"))return S.msg=["b",`Solde de récupération insuffisant : ${soldeRecup(a)-reserve(a,"recup")} h disponibles.`],render();
+    r={type:"recup",deb:d1,fin:d1,heures:h}}
+  const chev=REQ.some(x=>x.agent===a&&["attente","validee"].includes(x.statut)&&x.deb<=r.fin&&r.deb<=x.fin);
+  if(chev)return S.msg=["b","Vous avez déjà une demande sur tout ou partie de cette période."],render();
+  Object.assign(r,{id:S.nid++,agent:a,statut:"attente",com:c});REQ.push(r);
+  let m="Demande envoyée à votre responsable.";let enc=false;for(let d=D(r.deb);iso(d)<=r.fin;d=addD(d,1)){if(ouvre(iso(d))&&absentsLe(iso(d),"Accueil").filter(x=>x.id!==r.id).length>=SEUIL-1)enc=true}
+  S.msg=[enc?"w":"o",m+(enc?" Attention : d’autres collègues du service sont déjà absents sur cette période, la demande pourra être discutée.":"")];render()}
+$("#vAgent").onclick=()=>{S.vue="agent";S.msg=null;render()};$("#vResp").onclick=()=>{S.vue="resp";S.msg=null;render()};
+render();
+</script></body></html>
