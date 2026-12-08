@@ -19,6 +19,12 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1
 .links a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .links a:hover{border-color:var(--acc);background:var(--acc2)}.links b{color:var(--acc)}.links span{font-size:14px;color:var(--mut)}
 .err{color:#b42318}
+.ok{color:var(--acc)}.st{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
+.st.ok{color:var(--acc);border-color:var(--acc)}.st.ko{color:#b42318;border-color:#b42318}
+.src{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.src b{font-size:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.big{font-size:24px;font-weight:700;color:var(--acc)}small{color:var(--mut)}
+ul.l{margin:6px 0 0;padding-left:18px}ul.l li{margin:3px 0}
 </style></head><body>
 <header><a href="./">← Accueil</a><h1>Le territoire en chiffres</h1></header>
 <main>
@@ -33,6 +39,16 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1
     <form id="f" style="display:flex;gap:8px;flex-wrap:wrap"><input id="n" placeholder="Nom d’une commune (ex. Lens, Liévin, Arras)" autocomplete="off"><button>Comparer</button></form>
     <div id="cmp" style="margin-top:12px"></div>
   </div>
+
+  <h2>Données détaillées <span class="mut" style="font-weight:400">(interrogées en direct, chaque source indépendamment)</span></h2>
+  <div class="two">
+    <div class="card" id="c_ent"><div class="src"><b>🏢 Entreprises sur la commune</b><span class="st">…</span></div><div class="body mut">Chargement…</div></div>
+    <div class="card" id="c_dvf"><div class="src"><b>🏠 Ventes immobilières (DVF)</b><span class="st">…</span></div><div class="body mut">Chargement…</div></div>
+    <div class="card" id="c_net"><div class="src"><b>📶 Internet fixe (ARCEP)</b><span class="st">…</span></div><div class="body mut">Chargement…</div></div>
+    <div class="card" id="c_insee"><div class="src"><b>📈 Insee — populations de référence</b><span class="st">…</span></div><div class="body mut">Chargement…</div></div>
+    <div class="card" id="c_dg" style="grid-column:1/-1"><div class="src"><b>🗂️ Jeux de données publics mentionnant la commune (data.gouv.fr)</b><span class="st">…</span></div><div class="body mut">Chargement…</div></div>
+  </div>
+  <p class="mut" id="diag"></p>
 
   <h2>Aller plus loin : sources officielles sur Loos-en-Gohelle</h2>
   <div class="grid links" id="links"></div>
@@ -64,15 +80,53 @@ function liens(code,nom){
     ["Banatic","Intercommunalités et compétences exercées","https://www.banatic.interieur.gouv.fr/"]];
   $("#links").innerHTML=L.map(x=>`<a href="${esc(x[2])}" target="_blank" rel="noopener"><b>${esc(x[0])} ↗</b><span>${esc(x[1])}</span></a>`).join("");
 }
+
+// ---- Sources détaillées : chaque carte est indépendante, une panne n'affecte pas les autres
+async function j(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+const DIAG={};
+async function carte(id,nom,fn){
+  const el=document.getElementById(id),st=el.querySelector(".st"),b=el.querySelector(".body");
+  try{const html=await fn();b.className="body";b.innerHTML=html;st.textContent="✓ à jour";st.className="st ok";DIAG[nom]="ok"}
+  catch(e){b.className="body mut";b.innerHTML="Source indisponible pour le moment ("+esc(e.message||"erreur")+"). Voir les liens en bas de page.";st.textContent="indisponible";st.className="st ko";DIAG[nom]="échec : "+(e.message||"erreur")}
+  $("#diag").textContent="État des sources : "+Object.entries(DIAG).map(([k,v])=>k+" "+(v==="ok"?"✓":"✗")).join(" · ")}
+const med=a=>{a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length?(a.length%2?a[m]:(a[m-1]+a[m])/2):null};
+function detail(code,nom){
+  carte("c_ent","Sirene",async()=>{
+    const d=await j("https://recherche-entreprises.api.gouv.fr/search?code_commune="+code+"&etat_administratif=A&per_page=8");
+    return `<div class="big">${fmt(d.total_results)}</div><small>entreprises actives référencées (répertoire Sirene)</small><ul class="l">${(d.results||[]).map(r=>`<li>${esc(r.nom_complet||r.nom_raison_sociale)}${r.activite_principale?` <small>(${esc(r.activite_principale)})</small>`:""}</li>`).join("")}</ul><small>8 premières affichées. Source : API Recherche d’entreprises.</small>`});
+  carte("c_dvf","DVF",async()=>{
+    const d=await j("https://api.cquest.org/dvf?code_commune="+code);
+    const rows=d.resultats||d.results||[];if(!rows.length)throw new Error("aucune vente");
+    const cnt={};rows.forEach(r=>cnt[r.id_mutation]=(cnt[r.id_mutation]||0)+1);
+    const ok=rows.filter(r=>cnt[r.id_mutation]===1&&["Maison","Appartement"].includes(r.type_local));
+    const calc=t=>{const v=ok.filter(r=>r.type_local===t).map(r=>{const su=+(r.surface_relle_bati??r.surface_reelle_bati);const va=+r.valeur_fonciere;return su>9&&va>1000?va/su:null}).filter(x=>x);return[v.length,med(v)]};
+    const [nm,pm]=calc("Maison"),[na,pa]=calc("Appartement");
+    const ans=rows.map(r=>(r.date_mutation||"").slice(0,4)).filter(Boolean).sort();
+    return `<div class="big">${fmt(pm)} €/m²</div><small>prix médian des maisons (${nm} ventes)</small><br><b>${fmt(pa)} €/m²</b> <small>appartements (${na} ventes)</small><br><small>Ventes de ${ans[0]} à ${ans[ans.length-1]}, une seule ligne par vente. Indicatif : source DVF, service expérimental.</small>`});
+  carte("c_net","ARCEP",async()=>{
+    const d=await j("https://comparateurinternet.fr/api/v1/communes/"+code);
+    const flat=[];(function w(o,p){for(const[k,v]of Object.entries(o||{})){if(v&&typeof v==="object")w(v,p+k+" › ");else if(typeof v==="number"||(typeof v==="string"&&v.length<40))flat.push([p+k,v])}})(d.data||d,"");
+    return `<table>${flat.slice(0,14).map(([k,v])=>`<tr><td>${esc(k.replace(/_/g," "))}</td><td><b>${esc(typeof v==="number"?fmt(v):v)}</b></td></tr>`).join("")}</table><small>Source : ARCEP « Ma connexion internet », agrégation Comparateur Internet (éligibilité théorique).</small>`});
+  carte("c_insee","Insee",async()=>{
+    let d,last;
+    for(const g of ["2025-COM-","2024-COM-","2026-COM-"]){try{d=await j("https://api.insee.fr/melodi/data/DS_POPULATIONS_REFERENCE?GEO="+g+code);if((d.observations||[]).length)break}catch(e){last=e}}
+    const o=(d&&d.observations)||[];if(!o.length)throw last||new Error("aucune donnée");
+    const rows=o.slice(0,12).map(x=>{const dim=x.dimensions||{};const m=x.measures||{};const v=Object.values(m)[0];return[Object.entries(dim).filter(([k])=>!/^GEO/.test(k)).map(([k,v2])=>v2).join(" · "),v&&typeof v==="object"?v.value:v]});
+    return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(typeof r[1]==="number"?fmt(r[1]):r[1])}</b></td></tr>`).join("")}</table><small>Source : Insee, API Melodi (jeu DS_POPULATIONS_REFERENCE).</small>`});
+  carte("c_dg","data.gouv",async()=>{
+    const d=await j("https://www.data.gouv.fr/api/1/datasets/?q="+encodeURIComponent(nom)+"&page_size=10");
+    const L=d.data||[];if(!L.length)throw new Error("aucun résultat");
+    return `<ul class="l">${L.map(x=>`<li><a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.title)}</a> <small>${esc(x.organization?x.organization.name:"")}</small></li>`).join("")}</ul>`});
+}
 async function get(q){const r=await fetch(api(q));if(!r.ok)throw new Error(r.status);return r.json()}
 async function init(){
   try{
     const r=await get("nom=Loos-en-Gohelle&codeDepartement=62&boost=population&limit=1");
     base=r[0];if(!base)throw new Error("introuvable");
-    kpis(base);liens(base.code,base.nom);
+    kpis(base);liens(base.code,base.nom);detail(base.code,base.nom);
   }catch(e){
     $("#kpi").innerHTML='<div class="card err">Les données en ligne ne sont pas joignables pour le moment. Les liens ci-dessous restent disponibles.</div>';
-    liens("62498","Loos-en-Gohelle");
+    liens("62498","Loos-en-Gohelle");detail("62498","Loos-en-Gohelle");
   }
 }
 $("#f").addEventListener("submit",async e=>{
